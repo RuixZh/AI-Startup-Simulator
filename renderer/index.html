@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 创业模拟器</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── 顶栏 ─────────────────────────────── -->
+  <header id="header">
+    <div id="header-left">
+      <span id="company-emoji">🧑‍💻</span>
+      <span id="company-name">我的 AI 公司</span>
+    </div>
+    <div id="header-right">
+      <span id="phase-badge" class="badge">💡 想法期</span>
+      <span id="playtime">00:00</span>
+    </div>
+  </header>
+
+  <!-- ── 资源面板 ───────────────────────────── -->
+  <section id="resources">
+    <!-- 动态生成 -->
+  </section>
+
+  <!-- ── 主内容（Tab 区） ───────────────────── -->
+  <nav id="tabs">
+    <button class="tab-btn active" data-tab="shop">🃏 卡牌商店</button>
+    <button class="tab-btn" data-tab="business">🚀 业务方向</button>
+    <button class="tab-btn" data-tab="log">📜 日志</button>
+  </nav>
+
+  <main id="tab-content">
+    <!-- 卡牌商店 -->
+    <div id="tab-shop" class="tab-panel active">
+      <div id="card-grid"></div>
+    </div>
+
+    <!-- 业务方向 -->
+    <div id="tab-business" class="tab-panel">
+      <div id="combo-list"></div>
+    </div>
+
+    <!-- 日志 -->
+    <div id="tab-log" class="tab-panel">
+      <ul id="log-list"></ul>
+    </div>
+  </main>
+
+  <!-- ── 事件弹窗（覆盖 main） ─────────────── -->
+  <div id="event-overlay" class="hidden">
+    <div id="event-modal">
+      <div id="event-title"></div>
+      <div id="event-desc"></div>
+      <div id="event-choices"></div>
+    </div>
+  </div>
+
+  <!-- ── 结局全屏 ─────────────────────────── -->
+  <div id="ending-screen" class="hidden">
+    <div id="ending-inner">
+      <div id="ending-emoji"></div>
+      <div id="ending-name"></div>
+      <div id="ending-story"></div>
+      <div id="ending-epilogue"></div>
+      <button id="ending-restart">重新开始</button>
+    </div>
+  </div>
+
+  <!-- ── 底栏 ─────────────────────────────── -->
+  <footer id="footer">
+    <button id="btn-autopilot" title="托管模式：AI 自动做决策">🤖 托管: 关</button>
+    <button id="btn-save" title="手动存档">💾 存档</button>
+    <button id="btn-reset" title="清除存档重新开始">🔄 重置</button>
+    <button id="btn-ontop" title="窗口置顶切换">📌 置顶</button>
+  </footer>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
