@@ -49,4 +49,39 @@ export const COMPETITORS = [
       { tick: 1400, event: '🧠 BetaMind 据说在谈收购' },
     ],
   },
+
+  {
+    id: 'rival_gamma',
+    name: '灵犀 AI',
+    emoji: '🦊',
+    desc: '国企背景的 AI 公司，资源雄厚但节奏慢',
+    growthRate: { users: 2, cash: 0.3, hype: 0.02 },
+    startTick: 300,
+    initialState: { users: 1000, cash: 500, hype: 3 },
+    milestones: [
+      { tick: 350,  event: '🦊 灵犀 AI 拿下了三个政府智慧城市项目' },
+      { tick: 600,  event: '🦊 灵犀 AI 获得国资战略投资 5 亿' },
+      { tick: 900,  event: '🦊 灵犀 AI 宣布进军 ToC 市场' },
+      { tick: 1100, event: '🦊 灵犀 AI 的 App 上线了，UI 像政务系统' },
+      { tick: 1500, event: '🦊 灵犀 AI 据说在筹备科创板上市' },
+    ],
+  },
+
+  {
+    id: 'rival_delta',
+    name: 'NovaSpark',
+    emoji: '✨',
+    desc: '00 后大学生团队，产品感极强，在小红书上很火',
+    growthRate: { users: 8, cash: 0.05, hype: 0.12 },
+    startTick: 200,
+    initialState: { users: 500, cash: 5, hype: 20 },
+    milestones: [
+      { tick: 250,  event: '✨ NovaSpark 在小红书爆了一条视频，50 万赞' },
+      { tick: 450,  event: '✨ NovaSpark 完成天使轮，投资人是一位网红' },
+      { tick: 650,  event: '✨ NovaSpark 用户突破 5 万，都是 Z 世代' },
+      { tick: 850,  event: '✨ NovaSpark 创始人上了《创业新势力》节目' },
+      { tick: 1100, event: '✨ NovaSpark 被爆出增长全靠刷量，股价暴跌' },
+      { tick: 1300, event: '✨ NovaSpark 转型做 AI 教育，又活过来了' },
+    ],
+  },
 ];

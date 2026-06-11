@@ -135,7 +135,12 @@ function makeEffectProxy(state, { jitter = false } = {}) {
 
   return new Proxy(state, {
     get(target, prop) {
-      if (prop === 'addLog') return (msg) => addLog(target, msg);
+      if (prop === 'addLog') return (msg) => {
+        const replaced = typeof msg === 'string'
+          ? msg.replace(/\{\{company\}\}/g, target.companyName || '我的 AI 公司')
+          : msg;
+        addLog(target, replaced);
+      };
       if (prop === 'res') return resProxy;
       return target[prop];
     }
@@ -733,9 +738,32 @@ function tickCompetitors(state) {
       state.competitors[comp.id] = { ...comp.initialState };
     }
     const cs = state.competitors[comp.id];
+
+    // ── 随机化增长：基础速率 ×(0.5~1.8) + 偶发爆发/低谷 ──
+    const roll = Math.random();
+    let multiplier = 0.5 + Math.random() * 1.3;  // 0.5 ~ 1.8
+    if (roll < 0.02) multiplier = 3.0;            // 2% 概率爆发增长
+    else if (roll < 0.05) multiplier = 0.1;       // 3% 概率几乎停滞
+
     for (const [key, rate] of Object.entries(comp.growthRate)) {
-      cs[key] = (cs[key] || 0) + rate;
+      cs[key] = (cs[key] || 0) + rate * multiplier;
     }
+
+    // 偶发负面事件：竞对也会翻车（每 tick 0.1% 概率）
+    if (Math.random() < 0.001 && state.tick > comp.startTick + 100) {
+      const setbacks = [
+        { msg: `${comp.emoji} ${comp.name} 被曝出数据造假，用户流失`, users: -0.15, hype: -0.3 },
+        { msg: `${comp.emoji} ${comp.name} CTO 离职了`, hype: -0.2 },
+        { msg: `${comp.emoji} ${comp.name} 融资谈崩，估值腰斩`, cash: -0.3, hype: -0.2 },
+      ];
+      const sb = setbacks[Math.floor(Math.random() * setbacks.length)];
+      for (const [key, ratio] of Object.entries(sb)) {
+        if (key === 'msg') continue;
+        cs[key] = Math.max(0, (cs[key] || 0) * (1 + ratio));
+      }
+      addLog(state, sb.msg);
+    }
+
     // 检查里程碑事件
     for (const ms of comp.milestones) {
       if (state.tick === ms.tick) {

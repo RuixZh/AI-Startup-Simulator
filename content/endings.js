@@ -40,7 +40,10 @@ export const ENDINGS = [
       }
       return base;
     },
-    epilogue: '你卖掉了那台 MacBook Pro，去了一家大厂当 PM。',
+    epilogue: (state) => {
+      if (state.res?.stress >= 80) return '你卖掉了那台 MacBook Pro，在家躺了三个月才缓过来。后来去了一家大厂当 PM。';
+      return '你卖掉了那台 MacBook Pro，去了一家大厂当 PM。';
+    },
   },
 
   {
@@ -77,7 +80,10 @@ export const ENDINGS = [
       }
       return base;
     },
-    epilogue: '六个月后，他们的新公司拿了 A 轮。',
+    epilogue: (state) => {
+      if (state.res?.hype >= 50) return '六个月后，他们的新公司拿了 A 轮。你在朋友圈看到了，没点赞。';
+      return '六个月后，他们的新公司拿了 A 轮。';
+    },
   },
 
   {
@@ -191,7 +197,11 @@ export const ENDINGS = [
       }
       return base;
     },
-    epilogue: '锁定期结束后，你减持了 3%，买了一栋海景房。',
+    epilogue: (state) => {
+      if (state.res?.stress >= 60) return '锁定期结束后，你减持了 3%，买了一栋海景房。然后睡了整整一周。';
+      if (state.res?.trust >= 80) return '锁定期结束后，你把一部分股票分给了早期员工。海景房没买成，但你觉得值。';
+      return '锁定期结束后，你减持了 3%，买了一栋海景房。';
+    },
   },
 
   // ═══════════ 隐藏结局 ═══════════
@@ -316,7 +326,10 @@ export const ENDINGS = [
     priority: 32,
     condition: (s) => s.res.cash >= 200 && s.res.users >= 3000 && s.res.stress <= 20 && Object.values(s.cards).reduce((a,b)=>a+b, 0) <= 5,
     story: '你解散了 {{company}} 的团队。\n不是因为失败，是因为你不想管人了。\n\n现在公司只有你一个人。\n产品自己跑着，每月进账 15 万。\n你在清迈/里斯本/大理之间轮转。\n\n每天工作 3 小时。\n剩下的时间用来冲浪、看书、发呆。\n\n有人问你：「你不焦虑吗？」\n你说：「我曾经很焦虑。」',
-    epilogue: '你在 Twitter 上有 5 万 follower，每天分享「一人公司」心得。',
+    epilogue: (state) => {
+      if (state.res?.stress <= 20) return '你在 Twitter 上有 5 万 follower，每天分享「一人公司」心得。你很久没失眠了。';
+      return '你在 Twitter 上有 5 万 follower，每天分享「一人公司」心得。';
+    },
   },
 
   {

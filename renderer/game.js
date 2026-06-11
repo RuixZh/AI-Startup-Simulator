@@ -339,11 +339,17 @@ function showSetupScreen(onDone) {
     startBtn.disabled = !(nameInput.value.trim() && selectedFounder);
   }
 
-  startBtn.onclick = () => {
+  function doStart() {
+    if (startBtn.disabled) return;
     const companyName = nameInput.value.trim() || '我的 AI 公司';
     overlay.classList.add('hidden');
     onDone(companyName, selectedFounder);
-  };
+  }
+
+  startBtn.onclick = doStart;
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doStart();
+  });
 }
 
 // ─────────────────────────────────────────

@@ -386,6 +386,11 @@ export function renderEvent(ev, onChoice, state) {
 
     choices.append(btn);
   });
+
+  // ── 单选事件：只有 1 个选项时，1.5 秒后自动触发 ──
+  if (ev.choices.length === 1) {
+    setTimeout(() => { onChoice(0); }, 1500);
+  }
 }
 
 // ─────────────────────────────────────────
