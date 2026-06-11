@@ -9,6 +9,9 @@ import { CARDS }   from '../content/cards.js';
 import { EVENTS }  from '../content/events.js';
 import { COMBOS }  from '../content/combos.js';
 import { ENDINGS } from '../content/endings.js';
+import { UPGRADES } from '../content/upgrades.js';
+import { ACHIEVEMENTS } from '../content/achievements.js';
+import { COMPETITORS } from '../content/competitors.js';
 
 // 快速查找表
 const CARD_MAP   = Object.fromEntries(CARDS.map(c => [c.id, c]));
@@ -32,7 +35,7 @@ function freshState() {
       triggered: [], // 已触发过的 oneTime 事件 id[]
       cooldowns: {}, // { eventId: remainingTicks }
       active: null,  // 当前弹出的事件对象（带 choices）
-      globalCooldown: 0, // 全局事件冷却（两次事件之间的最小间隔 tick 数）
+      globalCooldown: 0,
     },
     phase: 'idea',
     log: [],
@@ -42,12 +45,52 @@ function freshState() {
     ending: null,
     startedAt: Date.now(),
     lastTickAt: Date.now(),
+    // ── 新增 ──
+    companyName: '我的 AI 公司',        // 自定义公司名
+    founderType: null,                   // 创始人人设 ID（'tech'|'product'|'sales'|'returnee'）
+    stats: { upgrades: 0, sells: 0 },   // 统计计数（成就用）
+    achievements: [],                     // 已解锁成就 id[]
+    competitors: {},                      // { competitorId: { users, cash, hype } }
+    quarterData: {                        // 季度报告用的快照
+      lastQuarterTick: 0,
+      snapshot: null,
+      pending: null,
+    },
+    market: initMarket(),                  // 市场波动状态
+    pendingChainEvents: [],                // 连锁事件队列 [{ eventId, triggerAtTick }]
   };
 }
 
 // ─────────────────────────────────────────
 //  内部工具
 // ─────────────────────────────────────────
+
+function initMarket() {
+  const m = {};
+  for (const cat of (CONFIG.MARKET?.CATEGORIES || [])) {
+    m[cat] = 1.0; // 初始系数 = 原价
+  }
+  m._lastTick = 0;
+  return m;
+}
+
+function tickMarket(state) {
+  const mc = CONFIG.MARKET;
+  if (!mc) return;
+  if (!state.market) state.market = initMarket();
+  if (state.tick - (state.market._lastTick || 0) < (mc.UPDATE_INTERVAL || 30)) return;
+
+  state.market._lastTick = state.tick;
+  const floor = mc.FLOOR ?? 0.7;
+  const ceiling = mc.CEILING ?? 1.4;
+  const drift = mc.DRIFT ?? 0.08;
+
+  for (const cat of mc.CATEGORIES) {
+    const current = state.market[cat] ?? 1.0;
+    const delta = (Math.random() - 0.5) * 2 * drift; // -drift ~ +drift
+    state.market[cat] = Math.max(floor, Math.min(ceiling, current + delta));
+  }
+}
 
 function clampRes(state) {
   for (const key of Object.keys(state.res)) {
@@ -150,6 +193,21 @@ function tickCooldowns(state) {
 function checkEvents(state) {
   if (state.events.active) return; // 有未处理事件，不触发新的
 
+  // ── 连锁事件优先检查 ──
+  if (state.pendingChainEvents && state.pendingChainEvents.length > 0) {
+    const ready = state.pendingChainEvents.findIndex(ce => state.tick >= ce.triggerAtTick);
+    if (ready >= 0) {
+      const chain = state.pendingChainEvents.splice(ready, 1)[0];
+      const chainEv = EVENTS.find(e => e.id === chain.eventId);
+      if (chainEv) {
+        state.events.active = chainEv;
+        if (chainEv.oneTime) state.events.triggered.push(chainEv.id);
+        state.events.globalCooldown = CONFIG.EVENT_GLOBAL_COOLDOWN ?? 30;
+        return;
+      }
+    }
+  }
+
   // 全局冷却：两次事件之间至少间隔一段时间，避免连续弹窗
   if (state.events.globalCooldown > 0) {
     state.events.globalCooldown--;
@@ -160,6 +218,10 @@ function checkEvents(state) {
   const phaseOrder = ['idea', 'seed', 'series_a', 'series_b', 'late'];
   const currentPhaseIdx = phaseOrder.indexOf(state.phase);
 
+  // 创始人人设事件权重 tag
+  const founderDef = state.founderType ? CONFIG.FOUNDER_ARCHETYPES?.[state.founderType] : null;
+  const founderTag = founderDef?.eventWeightTag;
+
   // 收集所有满足条件的候选事件
   const candidates = [];
   for (const ev of EVENTS) {
@@ -167,6 +229,8 @@ function checkEvents(state) {
     if (ev.oneTime && state.events.triggered.includes(ev.id)) continue;
     // 有冷却
     if (state.events.cooldowns[ev.id]) continue;
+    // 连锁事件只能被 chain 触发，不走普通检查
+    if (ev.chainOnly) continue;
     // 阶段过滤：事件可指定 phase（字符串或数组）限制触发阶段
     if (ev.phase) {
       const allowedPhases = Array.isArray(ev.phase) ? ev.phase : [ev.phase];
@@ -176,26 +240,46 @@ function checkEvents(state) {
     if (ev.minPhase) {
       if (currentPhaseIdx < phaseOrder.indexOf(ev.minPhase)) continue;
     }
-    // 条件检查
-    try {
-      if (!ev.condition(proxy)) continue;
-    } catch { continue; }
+    // 时代背景事件（ambient）：只按 tick 定时触发，不检查 condition
+    if (ev.ambient) {
+      if (!ev.triggerAtTick || state.tick !== ev.triggerAtTick) continue;
+    } else {
+      // 条件检查
+      try {
+        if (!ev.condition(proxy)) continue;
+      } catch { continue; }
+    }
 
     candidates.push(ev);
   }
 
   if (candidates.length === 0) return;
 
+  // 时代背景事件（ambient）直接触发，不走概率
+  const ambientEvent = candidates.find(ev => ev.ambient);
+  if (ambientEvent) {
+    state.events.active = ambientEvent;
+    if (ambientEvent.oneTime) state.events.triggered.push(ambientEvent.id);
+    state.events.globalCooldown = CONFIG.EVENT_GLOBAL_COOLDOWN ?? 30;
+    return;
+  }
+
   // 随机触发概率：每 tick 只有一定概率弹出事件（避免过于频繁）
   const triggerChance = CONFIG.EVENT_TRIGGER_CHANCE ?? 0.02;
   if (Math.random() > triggerChance) return;
 
   // 从候选事件中随机选一个（带权重：priority 越高权重越大）
-  const totalWeight = candidates.reduce((sum, ev) => sum + (ev.priority ?? 1), 0);
+  // 创始人人设加成：如果事件有 tags 且匹配创始人 tag，权重 ×2
+  const getWeight = (ev) => {
+    let weight = ev.priority ?? 1;
+    if (founderTag && ev.tags && ev.tags.includes(founderTag)) weight *= 2;
+    return weight;
+  };
+  const totalWeight = candidates.reduce((sum, ev) => sum + getWeight(ev), 0);
   let roll = Math.random() * totalWeight;
   let chosen = candidates[0];
   for (const ev of candidates) {
-    roll -= (ev.priority ?? 1);
+    roll -= getWeight(ev);
     if (roll <= 0) { chosen = ev; break; }
   }
 
@@ -273,6 +357,8 @@ export function tick(state) {
   applyComboTick(state);
   clampRes(state);
   tickCooldowns(state);
+  tickCompetitors(state);
+  tickMarket(state);
 
   if (state.autopilot) {
     runAutopilot(state);
@@ -280,6 +366,8 @@ export function tick(state) {
     checkEvents(state);
   }
 
+  checkAchievements(state);
+  checkQuarterReport(state);
   checkEndings(state);
 
   // 每隔一段 tick 自动记一条状态日志
@@ -290,21 +378,40 @@ export function tick(state) {
 }
 
 // ─────────────────────────────────────────
-//  购买卡牌
+//  动态定价：获取卡牌当前实际价格
+// ─────────────────────────────────────────
+
+export function getCardPrice(state, cardId) {
+  const def = CARD_MAP[cardId];
+  if (!def) return {};
+  const count = state.cards[cardId] || 0;
+  const scaling = CONFIG.CARD_PRICE_SCALING ?? 1.4;
+  const countMultiplier = Math.pow(scaling, count);
+
+  // 市场波动系数（按卡牌品类）
+  const marketFactor = state.market?.[def.category] ?? 1.0;
+
+  const price = {};
+  for (const [res, baseCost] of Object.entries(def.cost || {})) {
+    price[res] = Math.round(baseCost * countMultiplier * marketFactor * 10) / 10;
+  }
+  return price;
+}
+
+// ─────────────────────────────────────────
+//  购买卡牌（动态定价）
 // ─────────────────────────────────────────
 
 export function canBuyCard(state, cardId) {
   const def = CARD_MAP[cardId];
   if (!def) return false;
-  // 解锁条件
   if (def.unlock) {
     try { if (!def.unlock(state)) return false; } catch { return false; }
   }
-  // 数量上限
   const count = state.cards[cardId] || 0;
   if (def.maxCount !== null && count >= def.maxCount) return false;
-  // 资源足够
-  for (const [res, cost] of Object.entries(def.cost || {})) {
+  const price = getCardPrice(state, cardId);
+  for (const [res, cost] of Object.entries(price)) {
     if ((state.res[res] || 0) < cost) return false;
   }
   return true;
@@ -313,11 +420,79 @@ export function canBuyCard(state, cardId) {
 export function buyCard(state, cardId) {
   if (!canBuyCard(state, cardId)) return false;
   const def = CARD_MAP[cardId];
-  for (const [res, cost] of Object.entries(def.cost || {})) {
+  const price = getCardPrice(state, cardId);
+  for (const [res, cost] of Object.entries(price)) {
     state.res[res] -= cost;
   }
   state.cards[cardId] = (state.cards[cardId] || 0) + 1;
   addLog(state, `🃏 放置：${def.emoji} ${def.name}`);
+  return true;
+}
+
+// ─────────────────────────────────────────
+//  卖出/回收卡牌
+// ─────────────────────────────────────────
+
+export function canSellCard(state, cardId) {
+  return (state.cards[cardId] || 0) > 0;
+}
+
+export function sellCard(state, cardId) {
+  if (!canSellCard(state, cardId)) return false;
+  const def = CARD_MAP[cardId];
+  if (!def) return false;
+  state.cards[cardId]--;
+  if (state.cards[cardId] <= 0) delete state.cards[cardId];
+  // 返还基础价格的一定比例
+  const refundRatio = CONFIG.CARD_SELL_REFUND_RATIO ?? 0.4;
+  for (const [res, baseCost] of Object.entries(def.cost || {})) {
+    state.res[res] = (state.res[res] || 0) + baseCost * refundRatio;
+  }
+  if (!state.stats) state.stats = { upgrades: 0, sells: 0 };
+  state.stats.sells++;
+  addLog(state, `✂️ 回收：${def.emoji} ${def.name}（返还 ${Math.round(refundRatio * 100)}%）`);
+  return true;
+}
+
+// ─────────────────────────────────────────
+//  卡牌合成/升级
+// ─────────────────────────────────────────
+
+export function getAvailableUpgrades(state) {
+  const phaseOrder = ['idea', 'seed', 'series_a', 'series_b', 'late'];
+  const currentIdx = phaseOrder.indexOf(state.phase);
+  return UPGRADES.filter(up => {
+    if (up.unlockPhase && currentIdx < phaseOrder.indexOf(up.unlockPhase)) return false;
+    for (const [cardId, need] of Object.entries(up.from)) {
+      if ((state.cards[cardId] || 0) < need) return false;
+    }
+    // 目标卡牌不能超上限
+    const toDef = CARD_MAP[up.to];
+    if (toDef && toDef.maxCount !== null) {
+      if ((state.cards[up.to] || 0) >= toDef.maxCount) return false;
+    }
+    return true;
+  });
+}
+
+export function upgradeCard(state, upgradeId) {
+  const up = UPGRADES.find(u => u.id === upgradeId);
+  if (!up) return false;
+  // 验证
+  for (const [cardId, need] of Object.entries(up.from)) {
+    if ((state.cards[cardId] || 0) < need) return false;
+  }
+  // 消耗
+  for (const [cardId, need] of Object.entries(up.from)) {
+    state.cards[cardId] -= need;
+    if (state.cards[cardId] <= 0) delete state.cards[cardId];
+  }
+  // 产出
+  state.cards[up.to] = (state.cards[up.to] || 0) + 1;
+  if (!state.stats) state.stats = { upgrades: 0, sells: 0 };
+  state.stats.upgrades++;
+  const toDef = CARD_MAP[up.to];
+  addLog(state, `⬆️ 合成：${up.name} → ${toDef?.emoji || '?'} ${toDef?.name || up.to}`);
   return true;
 }
 
@@ -383,7 +558,21 @@ export function resolveEvent(state, choiceIndex) {
   try { choice.effect(proxy); } catch (e) { console.error('Event effect error', e); }
   clampRes(state);
 
-  addLog(state, `💬 ${ev.title} → ${choice.result}`);
+  // 替换文案中的 {{company}}
+  const resultText = (typeof choice.result === 'string')
+    ? choice.result.replace(/\{\{company\}\}/g, state.companyName || '我的 AI 公司')
+    : choice.result;
+  addLog(state, `💬 ${ev.title} → ${resultText}`);
+
+  // ── 连锁事件：选择后延迟触发后续事件 ──
+  if (choice.chainEvent) {
+    const delay = choice.chainEvent.delay ?? 120;  // 默认 120 tick ≈ 2 分钟
+    if (!state.pendingChainEvents) state.pendingChainEvents = [];
+    state.pendingChainEvents.push({
+      eventId: choice.chainEvent.eventId,
+      triggerAtTick: state.tick + delay,
+    });
+  }
 
   if (!ev.oneTime && ev.cooldown) {
     state.events.cooldowns[ev.id] = ev.cooldown;
@@ -459,6 +648,17 @@ export function serialize(state) {
     ending: state.ending,
     startedAt: state.startedAt,
     lastTickAt: state.lastTickAt,
+    companyName: state.companyName,
+    founderType: state.founderType,
+    stats: { ...state.stats },
+    achievements: [...state.achievements],
+    competitors: JSON.parse(JSON.stringify(state.competitors)),
+    market: { ...state.market },
+    quarterData: {
+      lastQuarterTick: state.quarterData.lastQuarterTick,
+      snapshot: state.quarterData.snapshot ? { ...state.quarterData.snapshot } : null,
+    },
+    pendingChainEvents: state.pendingChainEvents ? [...state.pendingChainEvents] : [],
   };
 }
 
@@ -484,6 +684,18 @@ export function deserialize(raw) {
   state.ending = raw.ending || null;
   state.startedAt = raw.startedAt || Date.now();
   state.lastTickAt = raw.lastTickAt || Date.now();
+  state.companyName = raw.companyName || '我的 AI 公司';
+  state.founderType = raw.founderType || null;
+  state.stats = raw.stats || { upgrades: 0, sells: 0 };
+  state.achievements = raw.achievements || [];
+  state.competitors = raw.competitors || {};
+  state.market = raw.market || initMarket();
+  state.quarterData = {
+    lastQuarterTick: raw.quarterData?.lastQuarterTick || 0,
+    snapshot: raw.quarterData?.snapshot || null,
+    pending: null,
+  };
+  state.pendingChainEvents = raw.pendingChainEvents || [];
   return state;
 }
 
@@ -509,8 +721,111 @@ export function getPerSecond(state) {
   return ps;
 }
 
+// ─────────────────────────────────────────
+//  竞争对手 tick
+// ─────────────────────────────────────────
+
+function tickCompetitors(state) {
+  for (const comp of COMPETITORS) {
+    if (state.tick < comp.startTick) continue;
+    // 初始化竞对状态
+    if (!state.competitors[comp.id]) {
+      state.competitors[comp.id] = { ...comp.initialState };
+    }
+    const cs = state.competitors[comp.id];
+    for (const [key, rate] of Object.entries(comp.growthRate)) {
+      cs[key] = (cs[key] || 0) + rate;
+    }
+    // 检查里程碑事件
+    for (const ms of comp.milestones) {
+      if (state.tick === ms.tick) {
+        addLog(state, ms.event);
+      }
+    }
+  }
+}
+
+// ─────────────────────────────────────────
+//  季度报告
+// ─────────────────────────────────────────
+
+function checkQuarterReport(state) {
+  const interval = CONFIG.QUARTER_REPORT_INTERVAL ?? 120;
+  if (state.tick - state.quarterData.lastQuarterTick < interval) return;
+  if (state.tick < interval) {
+    // 首个季度只拍快照，不出报告
+    state.quarterData.lastQuarterTick = state.tick;
+    state.quarterData.snapshot = takeSnapshot(state);
+    return;
+  }
+
+  const prevSnap = state.quarterData.snapshot;
+  const currentSnap = takeSnapshot(state);
+
+  if (prevSnap) {
+    state.quarterData.pending = {
+      quarter: Math.floor(state.tick / interval),
+      prev: prevSnap,
+      current: currentSnap,
+      competitors: JSON.parse(JSON.stringify(state.competitors)),
+    };
+  }
+
+  state.quarterData.lastQuarterTick = state.tick;
+  state.quarterData.snapshot = currentSnap;
+}
+
+function takeSnapshot(state) {
+  return {
+    cash: Math.round(state.res.cash * 10) / 10,
+    users: Math.floor(state.res.users),
+    hype: Math.round(state.res.hype),
+    trust: Math.round(state.res.trust),
+    stress: Math.round(state.res.stress),
+    regulatory: Math.round(state.res.regulatory),
+    phase: state.phase,
+    cardCount: Object.values(state.cards).reduce((a, b) => a + b, 0),
+    comboCount: state.combos.length,
+  };
+}
+
+export function dismissQuarterReport(state) {
+  state.quarterData.pending = null;
+}
+
+// ─────────────────────────────────────────
+//  成就检查
+// ─────────────────────────────────────────
+
+function checkAchievements(state) {
+  // 每 10 tick 检查一次，减少性能开销
+  if (state.tick % 10 !== 0) return;
+
+  const proxy = makeEffectProxy(state);
+  for (const ach of ACHIEVEMENTS) {
+    if (state.achievements.includes(ach.id)) continue;
+    try {
+      if (ach.condition(proxy)) {
+        state.achievements.push(ach.id);
+        addLog(state, `🏆 成就解锁：${ach.emoji} ${ach.name}`);
+      }
+    } catch { /* ignore */ }
+  }
+}
+
 export function getCardDef(id)  { return CARD_MAP[id]; }
 export function getComboDef(id) { return COMBO_MAP[id]; }
 export function getEndingDef(id){ return ENDING_MAP[id]; }
-export { CARDS, COMBOS, CONFIG };
+
+/** 应用创始人人设加成到 state（开局时调用一次） */
+export function applyFounderBonus(state, founderType) {
+  const def = CONFIG.FOUNDER_ARCHETYPES?.[founderType];
+  if (!def) return;
+  state.founderType = founderType;
+  for (const [res, val] of Object.entries(def.bonus || {})) {
+    state.res[res] = (state.res[res] || 0) + val;
+  }
+}
+
+export { CARDS, COMBOS, CONFIG, UPGRADES, ACHIEVEMENTS, COMPETITORS, ENDINGS };
 export { freshState };

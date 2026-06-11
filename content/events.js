@@ -1161,4 +1161,446 @@ export const EVENTS = [
     ],
     autoPilotChoice: 0,
   },
+
+  // ══════════════════════════════
+  //  想法期（idea）专属事件 — 让早期不再无聊
+  // ══════════════════════════════
+
+  {
+    id: 'idea_coffeeshop',
+    title: '在咖啡馆写 BP',
+    desc: '你在星巴克占了一个角落，\n打开 Notion 写商业计划书。\n旁边桌的人探头看了一眼你的屏幕：\n「你也在做 AI？我也是！」',
+    priority: 8,
+    phase: 'idea',
+    condition: (s) => s.tick >= 10 && s.tick <= 120,
+    oneTime: true,
+    tags: ['product'],
+    choices: [
+      {
+        text: '交换微信，也许能合作',
+        result: '他其实是个自媒体博主，但帮你发了一篇文章。',
+        effect: (s) => { s.res.hype += 15; s.addLog('☕ 咖啡馆社交，热度 +15'); }
+      },
+      {
+        text: '低头继续写，假装没听到',
+        result: 'BP 写完了，虽然你知道没人会看完。',
+        effect: (s) => { s.res.ppt += 10; s.addLog('📝 专注写 BP，PPT可信度 +10'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  {
+    id: 'idea_hackathon',
+    title: '有人邀请你参加 AI Hackathon',
+    desc: '「48小时，做个 AI 产品 demo，\n一等奖 5 万块，还有投资人 judge。」\n你的产品连个像样的 demo 都没有。\n但这是一个机会。',
+    priority: 6,
+    phase: 'idea',
+    condition: (s) => s.tick >= 30,
+    oneTime: true,
+    tags: ['tech'],
+    choices: [
+      {
+        text: '参加！通宵也要搞出 demo',
+        result: '你拿了二等奖，两个投资人加了你微信。',
+        effect: (s) => { s.res.hype += 20; s.res.ppt += 15; s.res.stress += 10; s.addLog('🏆 Hackathon 亮相！热度 +20，PPT +15'); }
+      },
+      {
+        text: '算了，时间应该花在正事上',
+        result: '你继续打磨产品。后来听说冠军拿了天使轮。',
+        effect: (s) => { s.res.compute += 5; s.addLog('🔨 专注开发，算力 +5'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  {
+    id: 'idea_name_crisis',
+    title: '{{company}} 的域名被抢注了',
+    desc: '你满怀期待地去注册域名，\n发现 .com 已经被一个域名贩子拿了。\n他要价 5 万。\n你的公司名还没定呢。',
+    priority: 5,
+    phase: 'idea',
+    condition: (s) => s.tick >= 15,
+    oneTime: true,
+    choices: [
+      {
+        text: '花钱买下来',
+        result: '5 万买了一个域名。你告诉自己这是「品牌投资」。',
+        effect: (s) => { s.res.cash -= 5; s.res.ppt += 10; s.addLog('🌐 域名到手！现金 -5万，PPT +10'); }
+      },
+      {
+        text: '换个名字，用 .ai 域名',
+        result: '新域名只要 200 块。省下的钱够吃两个月泡面。',
+        effect: (s) => { s.res.ppt += 5; s.addLog('🔤 换了域名，省钱了'); }
+      },
+      {
+        text: '先不管域名，用 Notion 页面当官网',
+        result: '投资人看到你的"官网"时沉默了三秒。',
+        effect: (s) => { s.res.ppt -= 5; s.res.stress -= 3; s.addLog('📄 Notion 当官网，简陋但省心'); }
+      },
+    ],
+    autoPilotChoice: 1,
+  },
+
+  {
+    id: 'idea_first_user',
+    title: '第一个用户注册了！',
+    desc: '你的产品刚上线三天，\n后台显示有人注册了。\n你激动地查了一下 IP：\n……是你妈妈。\n\n但第二个用户不是。',
+    priority: 8,
+    phase: 'idea',
+    condition: (s) => s.res.users >= 1 && s.res.users <= 30,
+    oneTime: true,
+    choices: [
+      {
+        text: '给第一个真实用户发私信感谢',
+        result: '他回复了：「你们的产品还行，但 loading 太慢了」。',
+        effect: (s) => { s.res.trust += 10; s.res.users += 5; s.addLog('🙏 第一位用户！信任 +10'); }
+      },
+      {
+        text: '发朋友圈庆祝「产品上线」',
+        result: '53 个点赞，7 条「加油」，0 个下载。',
+        effect: (s) => { s.res.hype += 10; s.addLog('📱 朋友圈宣传，热度 +10'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  {
+    id: 'idea_cofounder',
+    title: '有人想当你的联合创始人',
+    desc: '你的前同事约你吃饭：\n「我也想 all in AI，要不一起干？\n我出技术，你出方向。」\n你不确定他的技术水平，\n但确定他会做饭。',
+    priority: 6,
+    phase: 'idea',
+    condition: (s) => s.tick >= 40,
+    oneTime: true,
+    tags: ['tech', 'product'],
+    choices: [
+      {
+        text: '欢迎加入！五五分',
+        result: '团队从 1 人变 2 人。效率提升了，争吵也增加了。',
+        effect: (s) => { s.res.compute += 15; s.res.stress += 5; s.addLog('🤝 联合创始人加入！算力 +15'); }
+      },
+      {
+        text: '可以，但我要 70% 股份',
+        result: '他犹豫了一下，接受了。你们开始干活。',
+        effect: (s) => { s.res.compute += 10; s.res.ppt += 5; s.addLog('🤝 联创到位，但他有点不开心'); }
+      },
+      {
+        text: '谢谢，但我想先自己试试',
+        result: '他去了另一家 AI 创业公司。三个月后他们拿了 pre-A。',
+        effect: (s) => { s.res.stress += 5; s.addLog('👋 婉拒联创，一个人继续'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  {
+    id: 'idea_incubator',
+    title: '某孵化器发来入驻邀请',
+    desc: '「我们提供免费工位、云计算资源，\n以及每月一次的 Demo Day。\n条件是 5% 股权。」\n\n工位照片看起来还挺酷。',
+    priority: 5,
+    phase: 'idea',
+    condition: (s) => s.tick >= 50 && s.res.ppt >= 10,
+    oneTime: true,
+    tags: ['sales'],
+    choices: [
+      {
+        text: '加入孵化器',
+        result: '免费算力和工位真香。Demo Day 认识了两个投资人。',
+        effect: (s) => { s.res.compute += 20; s.res.hype += 10; s.res.ppt += 10; s.addLog('🏢 入驻孵化器，资源到位！'); }
+      },
+      {
+        text: '5% 太贵了，拒绝',
+        result: '你继续在家穿着睡衣写代码。',
+        effect: (s) => { s.res.stress -= 3; s.addLog('🏠 继续在家创业'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  {
+    id: 'idea_pivot_pressure',
+    title: '你开始怀疑方向',
+    desc: '已经第 60 天了。\n产品没增长，没人关注，没人投资。\n你开始在深夜浏览招聘网站。\n大厂还在招人。\n\n「要不……回去上班？」',
+    priority: 7,
+    phase: 'idea',
+    condition: (s) => s.tick >= 60 && s.res.users < 50 && s.res.cash < 20,
+    oneTime: true,
+    choices: [
+      {
+        text: '坚持下去，再给自己三个月',
+        result: '你删掉了招聘 App。至少暂时删了。',
+        effect: (s) => { s.res.stress += 10; s.res.ppt += 5; s.addLog('💪 坚持创业，压力 +10，但决心更强了'); }
+      },
+      {
+        text: '换个方向 pivot',
+        result: '你把产品从 B2C 改成了 B2B。感觉好像对了。',
+        effect: (s) => { s.res.ppt += 15; s.res.users = 0; s.addLog('🔄 Pivot！用户清零但方向更清晰'); }
+      },
+      {
+        text: '边打工边创业',
+        result: '白天搬砖，晚上写代码。累，但稳。',
+        effect: (s) => { s.res.cash += 8; s.res.stress += 15; s.addLog('🌙 白天上班晚上创业，现金 +8万，压力 +15'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  {
+    id: 'idea_demo_video',
+    title: '你拍了一个 Demo 视频',
+    desc: '手持 iPhone，屏幕录制，\n背景音乐是从 YouTube 下的免版权 lofi。\n你把视频发到了 Twitter、即刻、小红书。\n然后开始每三分钟刷新一次。',
+    priority: 6,
+    phase: 'idea',
+    condition: (s) => s.tick >= 20 && s.res.compute >= 5,
+    oneTime: true,
+    tags: ['product'],
+    choices: [
+      {
+        text: '在各个社群疯狂转发',
+        result: '视频播放量 2 万。有人私信问价格。',
+        effect: (s) => { s.res.hype += 25; s.res.users += 20; s.addLog('🎬 Demo 视频火了！热度 +25'); }
+      },
+      {
+        text: '只发了一条，就等着看',
+        result: '47 个播放。你删了又重发，还是 47 个。',
+        effect: (s) => { s.res.hype += 5; s.addLog('📹 Demo 视频石沉大海'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  // ══════════════════════════════
+  //  连锁事件（某选择触发后续事件）
+  // ══════════════════════════════
+
+  {
+    id: 'chain_grey_start',
+    title: '一个「灰色地带」的商机',
+    desc: '有人在群里发消息：\n「帮我做个 AI 换脸的接口，价格好谈。」\n需求不太合规，但钱很多。\n你的账户余额在提醒你。',
+    priority: 3,
+    minPhase: 'seed',
+    condition: (s) => s.res.cash <= 30 && s.res.compute >= 30,
+    oneTime: true,
+    choices: [
+      {
+        text: '接了，先活下来再说',
+        result: '两周做完，收了 50 万。但你知道这不是长久之计。',
+        effect: (s) => { s.res.cash += 50; s.res.regulatory += 25; s.addLog('💰 灰色订单到手，50万，但风险暗涌'); },
+        chainEvent: { eventId: 'chain_grey_reported', delay: 180 },
+      },
+      {
+        text: '拒绝，底线不能丢',
+        result: '你回了一句「不好意思」。他去找了别人。',
+        effect: (s) => { s.res.trust += 5; s.addLog('🚫 拒绝灰产，底线还在'); }
+      },
+    ],
+    autoPilotChoice: 1,
+  },
+
+  {
+    id: 'chain_grey_reported',
+    title: '灰色订单的后遗症',
+    desc: '有人在微博举报了你的 API：\n「某 AI 公司提供深度伪造服务」\n截图里有你的接口文档。\n你的手心出汗了。',
+    priority: 10,
+    oneTime: true,
+    chainOnly: true,
+    condition: () => true,
+    choices: [
+      {
+        text: '立刻关闭相关接口，配合调查',
+        result: '你下线了那个接口。调查人员做了笔录，暂时没事。',
+        effect: (s) => { s.res.regulatory += 15; s.res.stress += 20; s.addLog('🚨 灰产被举报！紧急下线，监管风险 +15'); }
+      },
+      {
+        text: '销毁证据，假装不知道',
+        result: '你删了代码和日志。但互联网是有记忆的。',
+        effect: (s) => { s.res.regulatory += 35; s.res.stress += 10; s.addLog('🗑️ 试图掩盖，但风险更大了'); },
+        chainEvent: { eventId: 'chain_grey_crackdown', delay: 200 },
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  {
+    id: 'chain_grey_crackdown',
+    title: '灰产清算',
+    desc: '凌晨 5 点，门铃响了。\n不是外卖。\n\n「我们是网安支队的。配合调查。」',
+    priority: 10,
+    oneTime: true,
+    chainOnly: true,
+    condition: () => true,
+    choices: [
+      {
+        text: '全力配合',
+        result: '你交出了所有数据。律师说罚款可能在 50-100 万之间。',
+        effect: (s) => { s.res.cash -= 80; s.res.regulatory += 30; s.res.stress += 30; s.addLog('👮 被传唤调查，现金 -80万'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  {
+    id: 'chain_viral_launch',
+    title: '一位 KOL 想试用你的产品',
+    desc: '一个有 50 万粉丝的 AI 领域 KOL 发来私信：\n「你们的产品看起来挺有意思的，\n可以给我一个体验账号吗？\n如果好用的话我可以推一下。」',
+    priority: 5,
+    minPhase: 'seed',
+    condition: (s) => s.res.hype >= 25 && s.res.users >= 200,
+    oneTime: true,
+    tags: ['sales', 'product'],
+    choices: [
+      {
+        text: '当然！给他开最高权限',
+        result: '他发了一条视频，播放量 80 万。',
+        effect: (s) => { s.res.users += 3000; s.res.hype += 25; s.addLog('🎉 KOL 推荐爆了！用户 +3000'); },
+        chainEvent: { eventId: 'chain_viral_crash', delay: 60 },
+      },
+      {
+        text: '给他一个普通账号，不搞特殊',
+        result: '他用了两分钟就关了，没发任何内容。',
+        effect: (s) => { s.addLog('😐 KOL 试用后沉默了'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  {
+    id: 'chain_viral_crash',
+    title: '流量暴涨后的服务器危机',
+    desc: 'KOL 的视频还在传播。\n但你的服务器已经 502 了。\n新用户涌入，但页面打不开。\n推特上有人 @你：\n「你们的产品是不是挂了？」',
+    priority: 10,
+    oneTime: true,
+    chainOnly: true,
+    condition: () => true,
+    choices: [
+      {
+        text: '紧急扩容，砸钱解决',
+        result: '半小时后恢复了。但这个月的云账单翻了 3 倍。',
+        effect: (s) => { s.res.cash -= 15; s.res.trust += 10; s.addLog('🔧 紧急扩容成功！现金 -15万，信任 +10'); }
+      },
+      {
+        text: '挂维护页面，等热度过去',
+        result: '等你修好的时候，用户已经去用竞品了。',
+        effect: (s) => { s.res.users -= 1000; s.res.trust -= 15; s.addLog('🚧 维护太久，流失 1000 用户'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  // ══════════════════════════════
+  //  时代背景事件（ambient，按 tick 定时触发）
+  // ══════════════════════════════
+
+  {
+    id: 'ambient_gpt5',
+    title: '⚡ 行业大事件：GPT-5 发布',
+    desc: 'OpenAI 发布了 GPT-5。\n性能全面碾压前代。\n整个 AI 行业震动。\n\n你的投资人发来消息：「你们怎么应对？」\n你的竞争对手发了一条：「我们早就在用了。」\n你还没想好怎么回。',
+    priority: 10,
+    ambient: true,
+    triggerAtTick: 200,
+    oneTime: true,
+    condition: () => true,
+    choices: [
+      {
+        text: '第一时间接入 GPT-5 API',
+        result: '你的产品瞬间变强了。但差异化呢？',
+        effect: (s) => { s.res.compute += 30; s.res.hype += 10; s.addLog('⚡ 接入 GPT-5，算力 +30'); }
+      },
+      {
+        text: '发文分析 GPT-5 的不足',
+        result: '文章爆了，但也有人说你是酸葡萄。',
+        effect: (s) => { s.res.hype += 20; s.res.ppt += 10; s.addLog('📝 GPT-5 分析文火了，热度 +20'); }
+      },
+      {
+        text: '加速自研模型',
+        result: '你给团队画了一张更大的饼。',
+        effect: (s) => { s.res.stress += 15; s.res.compute += 15; s.res.data += 10; s.addLog('🔬 自研加速！压力 +15，算力 +15'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  {
+    id: 'ambient_bubble',
+    title: '📰 行业大事件：AI 泡沫论甚嚣尘上',
+    desc: '高盛发了一份报告：\n「AI 的投资回报率可能被严重高估。」\n\n所有 AI 概念股暴跌 15%。\n你的投资人开始已读不回。\n朋友圈里有人转发《AI 寒冬要来了？》。',
+    priority: 10,
+    ambient: true,
+    triggerAtTick: 500,
+    oneTime: true,
+    condition: () => true,
+    choices: [
+      {
+        text: '稳住，发一篇「我们为什么不焦虑」',
+        result: '文章阅读量不高，但投资人点了个赞。',
+        effect: (s) => { s.res.ppt += 10; s.res.trust += 5; s.addLog('📝 淡定回应泡沫论，PPT +10'); }
+      },
+      {
+        text: '趁机降低估值预期，抓紧融资',
+        result: '你在窗口关闭前融了一笔，虽然估值打了折。',
+        effect: (s) => { s.res.cash += 200; s.res.ppt -= 10; s.addLog('💰 泡沫中融资，现金 +200万，估值降了'); }
+      },
+      {
+        text: '削减开支，准备过冬',
+        result: '你裁掉了两个外包，取消了团建。',
+        effect: (s) => { s.res.cash += 10; s.res.stress += 10; s.addLog('❄️ 准备过冬，现金 +10万'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
+  {
+    id: 'ambient_chip_ban',
+    title: '🔒 行业大事件：芯片出口管制升级',
+    desc: '新一轮芯片出口管制来了。\nH100 彻底断供。\n国产替代方案性能差一截，价格贵一倍。\n\n你的云厂商发来通知：\n「GPU 资源池将进行调整，请提前规划。」',
+    priority: 10,
+    ambient: true,
+    triggerAtTick: 400,
+    oneTime: true,
+    condition: () => true,
+    choices: [
+      {
+        text: '抢购国产算力',
+        result: '性能差了一点，但至少有的用。',
+        effect: (s) => { s.res.cash -= 20; s.res.compute -= 10; s.addLog('🇨🇳 转用国产算力，现金 -20万'); }
+      },
+      {
+        text: '优化模型，减少算力依赖',
+        result: '团队加班两周，模型小了 40%，效果几乎没变。',
+        effect: (s) => { s.res.stress += 15; s.res.data += 10; s.addLog('🗜️ 模型瘦身成功！压力 +15'); }
+      },
+      {
+        text: '转向 Agent/应用层，不碰算力',
+        result: '你决定做上层应用，让别人操心底层。',
+        effect: (s) => { s.res.ppt += 10; s.res.hype += 5; s.addLog('🔄 战略转型应用层'); }
+      },
+    ],
+    autoPilotChoice: 1,
+  },
+
+  {
+    id: 'ambient_regulation',
+    title: '📜 行业大事件：AI 安全法案通过',
+    desc: '全国人大通过了《人工智能安全管理法》。\n要点：备案制度、算法审查、数据合规。\n\n所有 AI 公司都需要在 90 天内完成合规备案。\n你的法务说：「这事不能拖。」',
+    priority: 10,
+    ambient: true,
+    triggerAtTick: 700,
+    oneTime: true,
+    condition: () => true,
+    choices: [
+      {
+        text: '立刻启动合规流程',
+        result: '花了三周和一笔律师费，但你是第一批通过的。',
+        effect: (s) => { s.res.cash -= 15; s.res.regulatory -= 25; s.res.trust += 15; s.addLog('✅ 第一批合规通过！信任 +15'); }
+      },
+      {
+        text: '先观望，看看同行怎么做',
+        result: '90 天后你慌了，找了一家贵的律所加急。',
+        effect: (s) => { s.res.cash -= 25; s.res.regulatory += 10; s.addLog('⚠️ 合规拖延，花了更多钱'); }
+      },
+    ],
+    autoPilotChoice: 0,
+  },
+
 ];

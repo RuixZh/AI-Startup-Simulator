@@ -27,8 +27,10 @@
 
   <!-- ── 主内容（Tab 区） ───────────────────── -->
   <nav id="tabs">
-    <button class="tab-btn active" data-tab="shop">🃏 卡牌商店</button>
-    <button class="tab-btn" data-tab="business">🚀 业务方向</button>
+    <button class="tab-btn active" data-tab="shop">🃏 卡牌</button>
+    <button class="tab-btn" data-tab="business">🚀 业务</button>
+    <button class="tab-btn" data-tab="achieve">🏆 成就</button>
+    <button class="tab-btn" data-tab="collection">📖 图鉴</button>
     <button class="tab-btn" data-tab="log">📜 日志</button>
   </nav>
 
@@ -43,6 +45,16 @@
       <div id="combo-list"></div>
     </div>
 
+    <!-- 成就 -->
+    <div id="tab-achieve" class="tab-panel">
+      <div id="achieve-list"></div>
+    </div>
+
+    <!-- 结局图鉴 -->
+    <div id="tab-collection" class="tab-panel">
+      <div id="collection-list"></div>
+    </div>
+
     <!-- 日志 -->
     <div id="tab-log" class="tab-panel">
       <ul id="log-list"></ul>
@@ -55,6 +67,15 @@
       <div id="event-title"></div>
       <div id="event-desc"></div>
       <div id="event-choices"></div>
+    </div>
+  </div>
+
+  <!-- ── 季度报告弹窗 ────────────────────── -->
+  <div id="quarter-overlay" class="hidden">
+    <div id="quarter-modal">
+      <div id="quarter-title"></div>
+      <div id="quarter-body"></div>
+      <button id="quarter-dismiss">知道了</button>
     </div>
   </div>
 
@@ -75,7 +96,25 @@
     <button id="btn-save" title="手动存档">💾 存档</button>
     <button id="btn-reset" title="清除存档重新开始">🔄 重置</button>
     <button id="btn-ontop" title="窗口置顶切换">📌 置顶</button>
+    <button id="btn-mute" title="音效开关">🔊 音效</button>
   </footer>
+
+  <!-- ── 开局设置弹窗 ──────────────────────── -->
+  <div id="setup-overlay" class="hidden">
+    <div id="setup-modal">
+      <div id="setup-title">🚀 AI 创业模拟器</div>
+      <div id="setup-subtitle">从 Prompt 到跑路</div>
+      <div class="setup-section">
+        <label for="input-company-name">给你的公司起个名字</label>
+        <input type="text" id="input-company-name" placeholder="例：量子跃迁 AI" maxlength="12" />
+      </div>
+      <div class="setup-section">
+        <label>选择创始人人设</label>
+        <div id="founder-options"></div>
+      </div>
+      <button id="btn-start-game" disabled>🎮 开始创业</button>
+    </div>
+  </div>
 
   <script type="module" src="game.js"></script>
 </body>

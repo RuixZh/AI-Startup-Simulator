@@ -113,6 +113,26 @@ html, body {
 .res-cell.warn-med .res-value { color: var(--accent3); }
 .res-cell.warn-high .res-value { color: var(--danger); }
 
+/* 资源变化飘字动画 */
+.res-floater {
+  position: absolute;
+  right: 6px;
+  top: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  pointer-events: none;
+  opacity: 0;
+  animation: floatAway .9s ease-out forwards;
+  text-shadow: 0 0 3px rgba(0,0,0,.5);
+}
+.res-floater.float-up   { color: var(--good); }
+.res-floater.float-down { color: var(--danger); }
+@keyframes floatAway {
+  0%   { opacity: 1; transform: translateY(0); }
+  70%  { opacity: .8; }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+
 /* ──────────────────────────────────────────
    Tabs
 ────────────────────────────────────────── */
@@ -161,6 +181,49 @@ html, body {
 .tab-panel::-webkit-scrollbar { width: 4px; }
 .tab-panel::-webkit-scrollbar-track { background: transparent; }
 .tab-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ──────────────────────────────────────────
+   卡牌分类筛选栏
+────────────────────────────────────────── */
+.card-filter-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  font: inherit;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.filter-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.filter-btn.active {
+  background: rgba(124,106,247,.2);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 市场行情标签 */
+.market-tag {
+  font-size: 8px;
+  margin-left: 3px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+.market-tag.up   { color: #e74c3c; background: rgba(231,76,60,.12); }
+.market-tag.down { color: #2ecc71; background: rgba(46,204,113,.12); }
+.market-tag.flat { color: var(--text2); background: rgba(255,255,255,.05); }
 
 /* ──────────────────────────────────────────
    卡牌商店
@@ -397,6 +460,20 @@ html, body {
   color: var(--text);
 }
 
+/* 事件选项预览（hover 时显示资源变化） */
+.choice-preview {
+  display: none;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 10px;
+  flex-wrap: wrap;
+}
+.btn-choice:hover .choice-preview {
+  display: flex;
+}
+.preview-good { color: var(--good); font-weight: 600; }
+.preview-bad  { color: var(--danger); font-weight: 600; }
+
 /* ──────────────────────────────────────────
    结局全屏
 ────────────────────────────────────────── */
@@ -513,4 +590,407 @@ body {
 #save-toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* ──────────────────────────────────────────
+   卖出按钮
+────────────────────────────────────────── */
+.btn-sell {
+  font: inherit;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: var(--radius);
+  border: 1px solid #e74c3c;
+  background: rgba(231,76,60,.1);
+  color: #e74c3c;
+  cursor: pointer;
+  margin-left: 4px;
+  transition: all .15s;
+}
+.btn-sell:hover {
+  background: rgba(231,76,60,.25);
+}
+
+/* ──────────────────────────────────────────
+   合成/升级栏
+────────────────────────────────────────── */
+.upgrade-bar {
+  margin-bottom: 8px;
+}
+.upgrade-bar:empty {
+  display: none;
+}
+.upgrade-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.upgrade-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(124,106,247,.08);
+  border: 1px solid rgba(124,106,247,.2);
+  border-radius: var(--radius);
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+.upgrade-name {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text);
+}
+.upgrade-desc {
+  color: var(--text2);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.btn-upgrade {
+  font: inherit;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent);
+  background: rgba(124,106,247,.15);
+  color: var(--accent);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .15s;
+}
+.btn-upgrade:hover {
+  background: rgba(124,106,247,.3);
+}
+
+/* ──────────────────────────────────────────
+   成就面板
+────────────────────────────────────────── */
+.achieve-count {
+  font-size: 11px;
+  color: var(--text2);
+  margin-bottom: 8px;
+  text-align: center;
+}
+.achieve-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  margin-bottom: 4px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+}
+.achieve-item.unlocked {
+  background: rgba(46,204,113,.08);
+  border-color: rgba(46,204,113,.3);
+}
+.achieve-item.locked {
+  background: var(--bg2);
+  opacity: 0.6;
+}
+.achieve-emoji {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.achieve-name {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.achieve-desc {
+  color: var(--text2);
+  flex: 1;
+}
+
+/* ──────────────────────────────────────────
+   季度报告弹窗
+────────────────────────────────────────── */
+#quarter-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+#quarter-overlay.hidden { display: none; }
+#quarter-modal {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  max-width: 340px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+#quarter-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  text-align: center;
+  color: var(--accent);
+}
+.quarter-table {
+  margin-bottom: 12px;
+}
+.quarter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-size: 11px;
+  border-bottom: 1px solid var(--border);
+}
+.q-label { color: var(--text2); flex: 1; }
+.q-value { color: var(--text); font-weight: 600; width: 60px; text-align: right; }
+.q-delta { width: 60px; text-align: right; font-weight: 600; }
+.q-up    { color: #2ecc71; }
+.q-down  { color: #e74c3c; }
+.q-flat  { color: var(--text2); }
+.quarter-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 8px 0 4px;
+}
+.quarter-comp-table { margin-bottom: 8px; }
+.quarter-comp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 11px;
+}
+.comp-name { flex: 1; color: var(--text); text-transform: capitalize; }
+.comp-stat { color: var(--text2); white-space: nowrap; }
+#quarter-dismiss {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: rgba(124,106,247,.15);
+  color: var(--accent);
+  cursor: pointer;
+  transition: all .15s;
+}
+#quarter-dismiss:hover { background: rgba(124,106,247,.3); }
+
+/* ──────────────────────────────────────────
+   竞对面板（资源区下方）
+────────────────────────────────────────── */
+.competitor-panel {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 10px;
+}
+.comp-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg3);
+  border-radius: 99px;
+  padding: 2px 8px;
+}
+.comp-emoji { font-size: 12px; }
+.comp-row .comp-name { color: var(--text2); font-weight: 500; }
+.comp-users { color: var(--text); font-weight: 600; }
+.comp-badge {
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 99px;
+}
+.comp-badge.ahead {
+  background: rgba(231,76,60,.15);
+  color: #e74c3c;
+}
+.comp-badge.behind {
+  background: rgba(46,204,113,.15);
+  color: #2ecc71;
+}
+
+/* ──────────────────────────────────────────
+   结局收集图鉴
+────────────────────────────────────────── */
+.collection-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  text-align: center;
+  margin-bottom: 10px;
+}
+.collection-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text2);
+  margin: 10px 0 4px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--border);
+}
+.collection-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  margin-bottom: 4px;
+  border: 1px solid var(--border);
+  font-size: 11px;
+}
+.collection-item.collected {
+  background: rgba(124,106,247,.06);
+  border-color: rgba(124,106,247,.25);
+}
+.collection-item.locked {
+  background: var(--bg2);
+  opacity: 0.5;
+}
+.collection-emoji {
+  font-size: 18px;
+  flex-shrink: 0;
+  width: 24px;
+  text-align: center;
+}
+.collection-name {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  min-width: 80px;
+}
+.collection-desc {
+  color: var(--text2);
+  flex: 1;
+  font-size: 10px;
+  font-style: italic;
+}
+
+/* 结局画面中的收集进度 */
+.ending-collection-progress {
+  font-size: 11px;
+  color: var(--accent);
+  text-align: center;
+  padding: 4px 0;
+  opacity: 0.8;
+}
+
+/* ──────────────────────────────────────────
+   开局设置弹窗
+────────────────────────────────────────── */
+#setup-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  animation: fadeIn .3s ease;
+}
+#setup-overlay.hidden { display: none; }
+#setup-modal {
+  width: 90%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#setup-title {
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent);
+}
+#setup-subtitle {
+  font-size: 11px;
+  text-align: center;
+  color: var(--text2);
+  margin-top: -8px;
+  font-style: italic;
+}
+.setup-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.setup-section label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text2);
+}
+#input-company-name {
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s;
+}
+#input-company-name:focus {
+  border-color: var(--accent);
+}
+#input-company-name::placeholder {
+  color: var(--text2);
+  opacity: 0.5;
+}
+#founder-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.founder-card {
+  padding: 8px;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  background: var(--bg3);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  text-align: center;
+}
+.founder-card:hover {
+  border-color: var(--accent);
+}
+.founder-card.selected {
+  border-color: var(--accent);
+  background: rgba(124,106,247,.12);
+}
+.founder-emoji { font-size: 24px; display: block; margin-bottom: 4px; }
+.founder-name { font-size: 11px; font-weight: 700; color: var(--text); }
+.founder-desc { font-size: 9px; color: var(--text2); margin-top: 2px; line-height: 1.3; }
+.founder-bonus {
+  font-size: 9px;
+  color: var(--accent2);
+  margin-top: 4px;
+}
+#btn-start-game {
+  font: inherit;
+  font-size: 13px;
+  padding: 10px;
+  border-radius: 99px;
+  border: 1px solid var(--accent);
+  background: rgba(124,106,247,.2);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background .15s;
+  font-weight: 600;
+}
+#btn-start-game:hover:not(:disabled) {
+  background: rgba(124,106,247,.4);
+}
+#btn-start-game:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
