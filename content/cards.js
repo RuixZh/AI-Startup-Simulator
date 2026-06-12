@@ -535,6 +535,32 @@ export const CARDS = [
   },
 
   {
+    id: 'team_building',
+    name: '团建活动',
+    emoji: '🎳',
+    desc: '团队压力 -1.5/s，信任 +0.3/s',
+    flavor: '密室逃脱、飞盘、徒步三选一，选完还是去了 KTV',
+    cost: { cash: 2 },
+    produces: { stress: -1.5, trust: 0.3 },
+    maxCount: 2,
+    unlock: (s) => s.res.stress >= 30,
+    category: 'ops',
+  },
+
+  {
+    id: 'remote_work',
+    name: '远程办公制度',
+    emoji: '🏡',
+    desc: '团队压力 -1/s，热度 -0.3/s',
+    flavor: '「我在家效率更高」—— 他说这话的时候在打游戏',
+    cost: { cash: 1 },
+    produces: { stress: -1, hype: -0.3 },
+    maxCount: 1,
+    unlock: (s) => Object.values(s.cards).reduce((a,b)=>a+b, 0) >= 5,
+    category: 'ops',
+  },
+
+  {
     id: 'outsource_team',
     name: '外包团队',
     emoji: '🏭',

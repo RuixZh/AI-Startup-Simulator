@@ -80,7 +80,7 @@ export const CONFIG = {
     users:      0,
     hype:       0,
     ppt:        0,
-    trust:      0,
+    trust:      -10,
     stress:     0,
     regulatory: 0,
     data:       0,

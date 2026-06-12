@@ -45,7 +45,8 @@ export const EVENTS = [
     desc: '一个叫"王总"的人在 LinkedIn 上说要"聊聊"。\n他喝了两杯美式，翻了翻你的 Notion，问了一句：\n「你的护城河是什么？」',
     priority: 10,
     condition: (s) => s.phase === 'idea' && s.res.ppt >= 20 && s.res.hype >= 10,
-    oneTime: true,
+    oneTime: false,
+    cooldown: 200,
     tags: ['sales'],
     choices: [
       {
@@ -1996,6 +1997,43 @@ export const EVENTS = [
   // ══════════════════════════════
   //  海归（returnee）专属 / 偏好事件
   // ══════════════════════════════
+
+  // ══════════════════════════════
+  //  竞对动态事件
+  // ══════════════════════════════
+
+  {
+    id: 'competitor_overtake',
+    title: '竞对的用户数超过你了',
+    desc: '你打开了那个你从不承认在看的竞品分析表格。\n有一行数字让你沉默了：\n他们的用户数已经是你的两倍。\n\n你的投资人还不知道这件事。\n但你知道他们迟早会知道。',
+    priority: 3,
+    minPhase: 'seed',
+    condition: (s) => {
+      if (!s.competitors) return false;
+      return Object.values(s.competitors).some(c => (c.users || 0) > s.res.users && s.res.users > 100);
+    },
+    oneTime: false,
+    cooldown: 300,
+    tags: ['product'],
+    choices: [
+      {
+        text: '加大投入，全面加速',
+        result: '你给团队定了一个「100 天超越计划」。没人觉得 100 天够。',
+        effect: (s) => { s.res.cash -= 30; s.res.users += 1000; s.res.stress += 15; s.addLog('🏃 竞对反超计划启动！用户 +1000，压力 +15'); }
+      },
+      {
+        text: '不比用户数，比留存和口碑',
+        result: '你告诉团队「我们不焦虑」。你自己焦虑得要死。',
+        effect: (s) => { s.res.trust += 10; s.res.stress += 5; s.addLog('🎯 专注留存，信任 +10'); }
+      },
+      {
+        text: '研究他们的策略，借鉴学习',
+        result: '你让产品经理做了一份 50 页的竞品分析。有用的就两页。',
+        effect: (s) => { s.res.ppt += 10; s.res.hype += 5; s.addLog('🔍 竞品研究，PPT +10'); }
+      },
+    ],
+    autoPilotChoice: 1,
+  },
 
   {
     id: 'returnee_stanford_connection',

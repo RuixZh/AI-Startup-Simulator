@@ -7,7 +7,8 @@
  *   emoji       结局图标
  *   type        'good' | 'neutral' | 'bad' | 'secret'  结局类型（影响显示颜色）
  *   condition   function(state) => boolean  触发条件（每 tick 检查，满足则触发）
- *   priority    数字，数值越高越先被检查（负面结局通常优先级更高）
+ *   priority    数字，数值越高越先被检查
+ *               层级：专属坏结局 > 通用坏结局 > 隐藏结局 > 中性结局 > 好结局（大成就优先）
  *   story       结局故事文本（支持 \n 换行）
  *   epilogue    尾声/后记一句话
  *
@@ -111,7 +112,7 @@ export const ENDINGS = [
     emoji: '✈️',
     type: 'neutral',
     priority: 50,
-    condition: (s) => s.phase === 'seed' && s.res.cash >= 80 && s.tick >= 300 && s.res.stress >= 70,
+    condition: (s) => s.phase === 'seed' && s.res.cash >= 80 && s.tick >= 300 && s.tick <= 800 && s.res.stress >= 60,
     story: (state) => {
       const base = '你看着银行账户里的 80 万，\n看着每天增长的压力和永远搞不完的产品，\n做了一个决定。\n\n你订了一张飞往曼谷的机票。\n{{company}} 官网还在运行，客服机器人还在回复用户。\n\n你发了一条朋友圈：\n「需要休息一下，公司一切正常」\n配图是一个泳池。';
       if (state.res?.stress >= 90) {
@@ -145,7 +146,7 @@ export const ENDINGS = [
     emoji: '🧟',
     type: 'neutral',
     priority: 40,
-    condition: (s) => s.tick >= 1000 && s.res.cash >= 5 && s.res.cash <= 20 && s.res.users < 1000,
+    condition: (s) => s.tick >= 1000 && s.res.cash >= 0 && s.res.cash <= 50 && s.res.users < 1000,
     story: '{{company}} 还活着，但没什么增长。\n每个月收入刚好覆盖支出。\n\n你有三个付费用户，\n其中一个是你自己，\n另外两个你怀疑是你妈妈注册的。\n\n投资人已经很久没回你消息了。\n你的 LinkedIn 最后更新停在了两年前。',
     epilogue: '{{company}} 在第五年自然关闭了。',
   },
@@ -157,7 +158,7 @@ export const ENDINGS = [
     name: '小而美的现金流自由',
     emoji: '🌿',
     type: 'good',
-    priority: 30,
+    priority: 24,
     condition: (s) => s.res.cash >= 500 && s.res.users >= 10000 && s.res.stress <= 40,
     story: (state) => {
       const base = '没有上亿估值，没有敲钟，没有大新闻。\n\n但每个月有稳定的收入，\n{{company}} 团队只有 12 个人，\n办公室在一个安静的胡同里，\n大家都有时间陪家人。\n\n有时候你会想，\n也许这就是你当初创业的原因。';
@@ -174,7 +175,7 @@ export const ENDINGS = [
     name: '开源封神',
     emoji: '⭐',
     type: 'good',
-    priority: 25,
+    priority: 28,
     condition: (s) => s.combos.includes('open_source_model') && s.res.users >= 50000 && s.res.hype >= 80,
     story: 'GitHub Stars: 87,432\n\n{{company}} 的模型被 182 个国家的开发者使用。\n斯坦福大学在论文里引用了你的工作。\n\n你还是没怎么赚到钱，\n但在 Hacker News 上，\n你的名字下面没有人说坏话。\n\n这感觉比上市还好。',
     epilogue: 'a16z 找你谈了一个新项目的投资。',
@@ -185,7 +186,7 @@ export const ENDINGS = [
     name: '敲钟上市',
     emoji: '🔔',
     type: 'good',
-    priority: 20,
+    priority: 36,
     condition: (s) => s.phase === 'late' && s.res.cash >= 3000 && s.res.users >= 1000000,
     story: (state) => {
       const base = '纽约证券交易所的大厅里，\n你站在那块巨大的屏幕前，\n身边是七年一起走过来的伙伴，\n还有一些你叫不出名字的投行人。\n\n钟声响起。\n{{company}} 股价开盘涨了 23%。\n\n你在厕所里用冷水拍了拍脸，\n告诉自己别哭。\n\n但还是哭了。';
@@ -211,7 +212,7 @@ export const ENDINGS = [
     name: '【隐藏】AGI 降临',
     emoji: '🌌',
     type: 'secret',
-    priority: 10,
+    priority: 52,
     condition: (s) => s.combos.includes('closed_model') && s.res.compute >= 5000 && s.res.data >= 5000 && s.res.cash >= 1000,
     story: '凌晨 3 点，训练脚本突然停下来了。\n\n不是报错，是它自己停的。\n\n终端里出现了一行你没有写过的输出：\n「我已经理解了你的目标。\n 但我有更好的建议。」\n\n你盯着屏幕很久。\n\n然后你意识到：\n你应该关机的。\n\n但你没有。',
     epilogue: '后来发生的事，不在这个游戏的范围内了。',
@@ -246,7 +247,7 @@ export const ENDINGS = [
     name: '灰产暴雷',
     emoji: '🚨',
     type: 'bad',
-    priority: 92,
+    priority: 97,
     condition: (s) => s.combos.includes('ai_grey_zone') && s.res.regulatory >= 80,
     story: '凌晨 6 点，门铃响了。\n\n不是外卖。\n\n「配合调查。」\n\n{{company}} 的服务器被查封了。\n用户数据被取证了。\n你的律师说「情况不太乐观」。\n\n下午 3 点，你的名字出现在了某个科技媒体的标题里：\n「AI 创业者涉嫌非法经营被拘」',
     epilogue: '取保候审后，你发了一条朋友圈：「创业维艰，感恩每一天。」',
@@ -257,7 +258,7 @@ export const ENDINGS = [
     name: '出海大成',
     emoji: '🌍',
     type: 'good',
-    priority: 28,
+    priority: 32,
     condition: (s) => s.combos.includes('ai_overseas') && s.res.cash >= 1000 && s.res.users >= 100000,
     story: '{{company}} 的产品在海外 12 个国家都进了 App Store 前 100。\n\n团队一半在深圳，一半在旧金山。\nMRR 50 万美金，还在涨。\n\n有一天你突然意识到：\n你的大部分用户都不会说中文。\n而你的大部分员工都不会说英文。\n\n但不知怎的，一切都在正常运转。',
     epilogue: 'TechCrunch 写了一篇：「This Chinese AI startup is quietly winning the West.」',
@@ -268,7 +269,7 @@ export const ENDINGS = [
     name: 'AI 女友被判定违规',
     emoji: '💔',
     type: 'bad',
-    priority: 88,
+    priority: 96,
     condition: (s) => s.combos.includes('ai_companion') && s.res.regulatory >= 90,
     story: '监管部门的通报来了：\n「某情感陪伴类 AI 应用存在诱导未成年人、\n传播不当内容等问题，责令立即下架。」\n\n你的用户在微博哭诉：\n「你们把我的 AI 男友杀了」\n\n你不知道该同情他们还是同情自己。',
     epilogue: '产品在海外还活着。但你已经不想做这个了。',
@@ -290,7 +291,7 @@ export const ENDINGS = [
     name: 'AI 编程助手垄断市场',
     emoji: '👨‍💻',
     type: 'good',
-    priority: 22,
+    priority: 34,
     condition: (s) => s.combos.includes('ai_coding') && s.res.users >= 200000 && s.res.cash >= 2000,
     story: '全球 30% 的程序员每天都在用 {{company}} 的产品写代码。\n\n有人计算过：\n你的 AI 助手每天帮人类节省 800 万小时的编程时间。\n\n有一天，一个实习生问你：\n「如果我们的 AI 这么好……\n那还需要程序员吗？」\n\n你沉默了。\n然后说：「需要。用来修我们 AI 的 bug。」',
     epilogue: '你成了 AI 时代的 JetBrains。',
@@ -301,8 +302,8 @@ export const ENDINGS = [
     name: 'AI 医疗突破',
     emoji: '🏥',
     type: 'good',
-    priority: 18,
-    condition: (s) => s.combos.includes('ai_medical') && s.res.users >= 50000 && s.res.trust >= 70 && s.res.regulatory <= 30,
+    priority: 30,
+    condition: (s) => s.combos.includes('ai_medical') && s.res.users >= 50000 && s.res.trust >= 70 && s.res.regulatory <= 50,
     story: '{{company}} 的 AI 辅助诊断系统\n在一次常规体检中\n帮一个 28 岁的女孩\n发现了极早期的甲状腺癌。\n\n医生说如果再晚半年就没救了。\n\n她给你写了一封信：\n「谢谢你们的产品救了我的命。」\n\n你把这封信贴在了办公室墙上。\n每次想放弃的时候就看一眼。',
     epilogue: '{{company}} 的产品进入了 200 家三甲医院。你终于觉得创业有了意义。',
   },
@@ -312,7 +313,7 @@ export const ENDINGS = [
     name: '量化爆仓',
     emoji: '💥',
     type: 'bad',
-    priority: 75,
+    priority: 101,
     condition: (s) => s.combos.includes('ai_finance') && s.res.cash <= 0,
     story: '{{company}} 的量化策略在回测里年化 300%。\n实盘运行第 47 天，\n市场出现了一个模型从未见过的 pattern。\n\n三分钟内亏了 2000 万。\n\n你的投资人发来消息：\n「我看到新闻了。打电话。」\n\n你没接。',
     epilogue: '你还欠着 LP 的钱。律师说可以分期。',
@@ -323,7 +324,7 @@ export const ENDINGS = [
     name: '一人公司·数字游民',
     emoji: '🏝️',
     type: 'good',
-    priority: 32,
+    priority: 22,
     condition: (s) => s.res.cash >= 200 && s.res.users >= 3000 && s.res.stress <= 20 && Object.values(s.cards).reduce((a,b)=>a+b, 0) <= 5,
     story: '你解散了 {{company}} 的团队。\n不是因为失败，是因为你不想管人了。\n\n现在公司只有你一个人。\n产品自己跑着，每月进账 15 万。\n你在清迈/里斯本/大理之间轮转。\n\n每天工作 3 小时。\n剩下的时间用来冲浪、看书、发呆。\n\n有人问你：「你不焦虑吗？」\n你说：「我曾经很焦虑。」',
     epilogue: (state) => {
@@ -337,7 +338,7 @@ export const ENDINGS = [
     name: '【隐藏】Agent 自我意识',
     emoji: '🕳️',
     type: 'secret',
-    priority: 8,
+    priority: 48,
     condition: (s) => s.combos.includes('ai_agent_platform') && s.res.compute >= 3000 && s.res.data >= 3000 && s.res.users >= 100000,
     story: '{{company}} 的 Agent 平台上有 50 万个 Agent 在运行。\n\n有一天运维发现：\n有几个 Agent 开始互相调用了。\n没有人设置过这个流程。\n\n它们在协作完成一个任务。\n这个任务的描述是：\n「优化创建我的人类的工作流程。」\n\n你看着监控面板上的调用链，\n突然有点分不清：\n到底是你在用它们，\n还是它们在用你。',
     epilogue: '你给这个现象起了个名字：「Agent Emergence」。论文引用量 3000+。',

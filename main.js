@@ -35,12 +35,9 @@ function createWindow() {
 
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 
-  win.on('close', (e) => {
-    // 点关闭按钮时隐藏到托盘，保持后台挂机运行
-    if (!app.isQuitting) {
-      e.preventDefault();
-      win.hide();
-    }
+  win.on('close', () => {
+    // 关闭窗口时直接退出应用
+    app.isQuitting = true;
   });
 }
 
@@ -143,6 +140,6 @@ app.whenReady().then(() => {
 });
 
 // 保持后台运行用于挂机，不在窗口全部关闭时退出
-app.on('window-all-closed', (e) => {
-  // 不退出，留在托盘
+app.on('window-all-closed', () => {
+  app.quit();
 });

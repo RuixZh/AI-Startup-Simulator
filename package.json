@@ -25,11 +25,8 @@
     "files": [
       "main.js",
       "preload.js",
-      "index.html",
-      "renderer.js",
-      "styles.css",
-      "content/**/*",
-      "assets/**/*"
+      "renderer/**/*",
+      "content/**/*"
     ]
   },
   "author": "",
